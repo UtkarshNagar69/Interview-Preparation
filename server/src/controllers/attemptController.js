@@ -219,11 +219,15 @@ const completeInterview = async (req, res) => {
     `;
 
     let response = await ai.models.generateContent({
-      model: "gemini-3.6-flash",
+      model: "gemini-2.5-flash",
       contents: prompt,
+      config: { responseMimeType: "application/json" },
     });
 
-    let result = response.text;
+    let result = response.text
+      .trim()
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/, "");
 
     let evaluation = JSON.parse(result);
 

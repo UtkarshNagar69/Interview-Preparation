@@ -2,6 +2,16 @@ const ai = require("../config/gemini");
 const CategoryModel = require("../models/categoryModel");
 const { isValid } = require("../utils/validator");
 
+const GEMINI_MODEL = "gemini-2.5-flash";
+
+const parseJsonResponse = (text) => {
+  const cleaned = text
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/, "");
+  return JSON.parse(cleaned);
+};
+
 // Generate Interview Questions
 const generateQuestions = async (req, res) => {
   try {
@@ -68,11 +78,12 @@ Rules:
 `;
 
     const response = await ai.models.generateContent({
-      model: "gemini-3.6-flash",
+      model: GEMINI_MODEL,
       contents: prompt,
+      config: { responseMimeType: "application/json" },
     });
 
-    const questions = JSON.parse(response.text);
+    const questions = parseJsonResponse(response.text);
 
     return res.status(201).json({
       msg: "Interview Questions Generated",
@@ -137,11 +148,12 @@ Use exactly this format:
 `;
 
     const response = await ai.models.generateContent({
-      model: "gemini-3.6-flash",
+      model: GEMINI_MODEL,
       contents: prompt,
+      config: { responseMimeType: "application/json" },
     });
 
-    const feedback = JSON.parse(response.text);
+    const feedback = parseJsonResponse(response.text);
 
     return res.status(200).json({
       msg: "Answer Feedback Generated",
@@ -243,11 +255,12 @@ Use exactly this format:
 `;
 
     const response = await ai.models.generateContent({
-      model: "gemini-3.6-flash",
+      model: GEMINI_MODEL,
       contents: prompt,
+      config: { responseMimeType: "application/json" },
     });
 
-    const roadmap = JSON.parse(response.text);
+    const roadmap = parseJsonResponse(response.text);
 
     return res.status(200).json({
       msg: "Learning Roadmap Generated",
